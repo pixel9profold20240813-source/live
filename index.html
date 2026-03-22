@@ -2,8 +2,8 @@
 <html lang="zh-TW">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>幸運抽獎系統 v13.1 (純白絲滑修復版)</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>幸運抽獎系統 v13.2 (純白防滑鎖定版)</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;500;800;900&family=Noto+Sans+TC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
     
@@ -15,13 +15,21 @@
             --panel-bg: rgba(255, 255, 255, 0.85);
         }
 
-        body {
+        /* 徹底鎖定視窗，防止任何瀏覽器原生滾動或回彈 */
+        html, body {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden !important;
+            overscroll-behavior: none; /* 禁用手機下拉更新與 Mac 觸控板回彈 */
+            margin: 0;
+            padding: 0;
             font-family: 'Inter', 'Noto Sans TC', sans-serif;
             background-color: var(--bg-color);
             color: var(--text-main);
-            overflow: hidden; 
-            margin: 0;
-            padding: 0;
+            touch-action: none; /* 禁止預設觸控行為 */
         }
 
         .ambient-glow {
@@ -38,12 +46,14 @@
             pointer-events: none;
         }
 
+        /* 移除 height，改用 absolute 讓容器自然疊加，我們只用 translateY 控制位置 */
         #slide-container {
             width: 100%;
-            height: 100vh;
+            position: absolute;
+            top: 0;
+            left: 0;
             will-change: transform;
             transition: transform 1.2s cubic-bezier(0.77, 0, 0.175, 1);
-            position: relative;
             z-index: 10;
         }
 
@@ -132,6 +142,11 @@
             transition: opacity 0.8s cubic-bezier(0.2, 0.8, 0.2, 1), transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
         }
         .active-step .fade-in-up { opacity: 1; transform: translateY(0); }
+
+        /* 留言區塊內部滾動必須啟用 touch-action 否則手機無法滑動留言 */
+        #tracker-list {
+            touch-action: pan-y;
+        }
 
         ::-webkit-scrollbar { width: 6px; }
         ::-webkit-scrollbar-track { background: transparent; }
@@ -317,12 +332,10 @@
                             <span class="text-sm font-bold text-slate-600 tracking-wide">留言同步紀錄</span>
                             <span class="text-xs text-slate-500 font-mono flex items-center gap-2 font-medium">
                                 <div class="w-2 h-2 rounded-full bg-slate-300" id="log-dot"></div> 
-                                <!-- 修正：為文字加上明確的 ID，避免操作 DOM 節點時出錯 -->
                                 <span id="log-text">系統待機</span>
                             </span>
                         </div>
                         <div id="tracker-list" class="flex-1 overflow-y-auto p-8 space-y-4 bg-slate-50/30">
-                            <!-- 空狀態提示 -->
                             <div class="flex items-center justify-center h-full text-slate-400 text-sm font-medium tracking-wide" id="log-empty">
                                 目前無留言紀錄
                             </div>
@@ -335,6 +348,10 @@
     </div>
 
     <script>
+        // --- 全局防錯位防護 (強制禁止原生的滾動行為) ---
+        window.addEventListener('scroll', () => { window.scrollTo(0, 0); }, { passive: false });
+        document.body.addEventListener('scroll', () => { document.body.scrollTop = 0; }, { passive: false });
+
         const slideContainer = document.getElementById('slide-container');
         const sections = document.querySelectorAll('.step-section');
         const globalStatus = document.getElementById('global-status');
@@ -350,9 +367,6 @@
             if (stepIndex > 0) globalStatus.classList.remove('opacity-0');
             if (stepIndex === 3) updateFilterLabel();
         }
-
-        window.addEventListener('wheel', (e) => { e.preventDefault(); }, { passive: false });
-        window.addEventListener('touchmove', (e) => { e.preventDefault(); }, { passive: false });
 
         const MY_API_KEY = 'AIzaSyAYQnHhRUEewqTVDZmeTxV6hRXZFt_ZWtY';
         let viewersMap = new Map(); 
@@ -540,12 +554,9 @@
             btn.disabled = true;
             btnText.innerText = '正在進行抽取...';
             
-            // 【修復核心點】
-            // 安全地處理空提示，而不是粗暴地清空整個 innerHTML 導致 ID 遺失
             const emptyMsg = document.getElementById('log-empty');
             if (emptyMsg) emptyMsg.style.display = 'none';
             
-            // 清空舊的留言卡片，保留外層容器的乾淨
             document.getElementById('tracker-list').innerHTML = '';
             
             document.getElementById('draw-idle').style.opacity = '0';
@@ -566,7 +577,6 @@
             document.getElementById('log-dot').classList.replace('bg-green-500', 'bg-blue-500');
             document.getElementById('log-dot').classList.add('animate-pulse');
             
-            // 使用專屬 ID 更新狀態文字，避免覆蓋出錯
             document.getElementById('log-text').innerText = "即時運算中";
 
             const finalWinner = eligibleViewers[Math.floor(Math.random() * eligibleViewers.length)];
@@ -681,6 +691,5 @@
     </script>
 </body>
 </html>
-
 
 
