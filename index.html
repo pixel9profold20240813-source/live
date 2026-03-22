@@ -3,148 +3,362 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>YT_HACKER_TERMINAL_v7.0</title>
+    <title>幸運抽獎系統 v13.1 (純白絲滑修復版)</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;500;800;900&family=Noto+Sans+TC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@300;400;700&display=swap');
-        
+        :root {
+            --bg-color: #f8fafc;
+            --glow-color: #3b82f6;
+            --text-main: #0f172a;
+            --panel-bg: rgba(255, 255, 255, 0.85);
+        }
+
         body {
-            font-family: 'Fira Code', monospace;
-            background-color: #050505;
-            color: #0f0;
-            overflow: hidden;
+            font-family: 'Inter', 'Noto Sans TC', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            overflow: hidden; 
             margin: 0;
             padding: 0;
         }
 
-        body::after {
-            content: " ";
-            display: block;
-            position: absolute;
-            top: 0;
-            left: 0;
-            bottom: 0;
-            right: 0;
-            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
-            z-index: 50;
-            background-size: 100% 2px, 3px 100%;
+        .ambient-glow {
+            position: fixed;
+            bottom: -50vh;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 150vw;
+            height: 100vh;
+            border-radius: 50%;
+            background: radial-gradient(circle at top, #e0f2fe 0%, var(--bg-color) 70%);
+            box-shadow: 0 -10px 60px rgba(59, 130, 246, 0.1);
+            z-index: 0;
             pointer-events: none;
         }
 
-        .neon-text { text-shadow: 0 0 5px #0f0, 0 0 10px #0f0, 0 0 20px #03a003; }
-        .neon-red { color: #f00; text-shadow: 0 0 5px #f00, 0 0 10px #f00; }
-        .neon-yellow { color: #ff0; text-shadow: 0 0 5px #ff0, 0 0 10px #ff0; }
-        .neon-blue { color: #0df; text-shadow: 0 0 5px #0df, 0 0 10px #0df; }
+        #slide-container {
+            width: 100%;
+            height: 100vh;
+            will-change: transform;
+            transition: transform 1.2s cubic-bezier(0.77, 0, 0.175, 1);
+            position: relative;
+            z-index: 10;
+        }
+
+        .step-section {
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        .gradient-title {
+            background: linear-gradient(135deg, #0f172a 0%, #3b82f6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 900;
+            letter-spacing: -1px;
+        }
+
+        .modern-input {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            color: #1e293b;
+            font-size: 1.125rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            width: 100%;
+            max-width: 450px;
+            padding: 16px 20px;
+            outline: none;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+        .modern-input:focus {
+            border-color: var(--glow-color);
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.15);
+        }
+        .modern-input::placeholder { color: #94a3b8; font-weight: 400; }
+        ::-webkit-calendar-picker-indicator { opacity: 0.6; cursor: pointer; transition: 0.3s; }
+        ::-webkit-calendar-picker-indicator:hover { opacity: 1; }
+
+        .btn-modern {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            color: #334155;
+            padding: 14px 40px;
+            border-radius: 100px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-modern.primary {
+            background: var(--glow-color);
+            color: white;
+            border: none;
+            box-shadow: 0 10px 20px -10px rgba(59, 130, 246, 0.5);
+        }
+        .btn-modern:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 25px -10px rgba(59, 130, 246, 0.4);
+        }
+        .btn-modern.primary:hover:not(:disabled) {
+            background: #2563eb;
+        }
+        .btn-modern:active:not(:disabled) { transform: translateY(1px); }
+        .btn-modern:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; background: #e2e8f0; color: #94a3b8; border-color: transparent; }
+
+        .glass-panel {
+            background: var(--panel-bg);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid #ffffff;
+            border-radius: 24px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(0,0,0,0.02);
+        }
+
+        .fade-in-up {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s cubic-bezier(0.2, 0.8, 0.2, 1), transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+        .active-step .fade-in-up { opacity: 1; transform: translateY(0); }
 
         ::-webkit-scrollbar { width: 6px; }
-        ::-webkit-scrollbar-track { background: #001100; border-left: 1px solid #0f0; }
-        ::-webkit-scrollbar-thumb { background: #0f0; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
 
-        .panel-border {
-            border: 1px solid #0f0;
-            box-shadow: inset 0 0 10px rgba(0, 255, 0, 0.2);
-            background: rgba(0, 20, 0, 0.6);
+        /* 動畫特效 */
+        .is-rolling .avatar-container {
+            filter: blur(3px) contrast(1.1);
+            transform: scale(0.95);
+            transition: all 0.1s;
+        }
+        .is-rolling #target-name {
+            filter: blur(1.5px);
+            color: #64748b;
+            opacity: 0.7;
         }
 
-        .input-blink { animation: blink 1s step-end infinite; }
-        @keyframes blink { 50% { opacity: 0; } }
-
-        .decrypt-anim { animation: decrypt 0.1s infinite; }
-        @keyframes decrypt {
-            0% { opacity: 1; }
-            50% { opacity: 0.8; transform: translateX(1px); }
-            100% { opacity: 1; transform: translateX(-1px); }
+        .lock-in-pop .avatar-container {
+            animation: winner-pop 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+        .lock-in-pop #target-name {
+            animation: text-glow 0.8s ease-out forwards;
         }
 
-        .msg-pop { animation: popIn 0.2s ease-out forwards; }
-        @keyframes popIn {
-            0% { opacity: 0; transform: translateX(-5px); }
-            100% { opacity: 1; transform: translateX(0); }
+        @keyframes winner-pop {
+            0% { transform: scale(0.8); opacity: 0.5; filter: blur(4px); box-shadow: 0 0 0 transparent; }
+            40% { transform: scale(1.15); filter: blur(0px); box-shadow: 0 0 40px rgba(59, 130, 246, 0.4); }
+            100% { transform: scale(1); opacity: 1; filter: blur(0px); box-shadow: 0 15px 30px -10px rgba(59, 130, 246, 0.3); }
         }
 
-        input:focus { outline: none; }
+        @keyframes text-glow {
+            0% { transform: scale(0.9); opacity: 0; }
+            50% { transform: scale(1.05); color: var(--glow-color); }
+            100% { transform: scale(1); opacity: 1; color: var(--text-main); }
+        }
+
+        .scanner-beam {
+            position: absolute;
+            top: -100%;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, transparent, rgba(59, 130, 246, 0.05) 90%, rgba(59, 130, 246, 0.2) 100%);
+            border-bottom: 2px solid var(--glow-color);
+            animation: scan-vertical 2s infinite linear;
+            display: none;
+            z-index: 50;
+            pointer-events: none;
+        }
+        @keyframes scan-vertical {
+            0% { top: -100%; }
+            100% { top: 100%; }
+        }
     </style>
 </head>
-<body class="h-screen flex flex-col p-2 gap-2 relative">
+<body>
 
-    <header class="panel-border p-2 flex justify-between items-center z-10">
-        <div class="flex flex-col">
-            <h1 class="text-xl font-bold neon-text tracking-widest">SYS_OP: YT_EXTRACTOR_v7.0_UNLIMITED</h1>
-            <span class="text-xs text-green-700">ENCRYPTION: BYPASSED | STATUS: <span id="sys-status" class="neon-red">OFFLINE</span></span>
-        </div>
-        <div class="text-right text-sm">
-            <div>TARGET_NODES (VIEWERS): <span id="stats-live" class="neon-blue">0</span></div>
-            <div>RAW_IDENTITIES (POOL): <span id="stats-pool" class="neon-yellow font-bold">0</span></div>
-        </div>
-    </header>
+    <div class="ambient-glow"></div>
 
-    <main class="flex-1 grid grid-cols-1 lg:grid-cols-4 gap-2 overflow-hidden z-10">
-        
-        <div class="panel-border flex flex-col col-span-1 overflow-hidden">
-            <div class="border-b border-green-500 p-2 bg-green-900/30 text-xs font-bold tracking-widest flex justify-between">
-                <span>[>] GLOBAL_CHAT_STREAM</span>
-                <span class="animate-pulse text-green-400">REC 🔴</span>
-            </div>
-            <div id="live-chat-list" class="flex-1 overflow-y-auto p-2 text-xs space-y-1">
-                <div class="text-green-800 text-center mt-4">AWAITING CONNECTION...</div>
-            </div>
+    <div id="global-status" class="fixed top-6 right-8 z-50 flex items-center gap-6 opacity-0 transition-opacity duration-1000 bg-white/80 backdrop-blur px-5 py-2.5 rounded-full shadow-sm border border-gray-100">
+        <div class="flex items-center gap-2">
+            <div class="w-2.5 h-2.5 rounded-full bg-blue-500 animate-pulse shadow-[0_0_8px_rgba(59,130,246,0.6)]"></div>
+            <span class="text-xs text-slate-500 font-bold tracking-wider">當前觀看 <span id="stats-live" class="text-slate-800 ml-1 font-black text-sm">0</span></span>
         </div>
+        <div class="w-px h-4 bg-gray-300"></div>
+        <div class="flex items-center gap-2">
+            <div class="w-2.5 h-2.5 rounded-full bg-indigo-500 shadow-[0_0_8px_rgba(99,102,241,0.5)]"></div>
+            <span class="text-xs text-slate-500 font-bold tracking-wider">有效留言 <span id="stats-pool" class="text-slate-800 ml-1 font-black text-sm">0</span></span>
+        </div>
+    </div>
 
-        <div class="panel-border flex flex-col col-span-1 lg:col-span-2 overflow-hidden relative">
-            <div class="border-b border-green-500 p-2 bg-green-900/30 text-xs font-bold flex justify-between">
-                <span>[>] MAIN_CONSOLE</span>
-                <span id="clock" class="text-green-400">00:00:00</span>
+    <div id="slide-container">
+
+        <!-- ==================== 第一步: 首頁畫面 ==================== -->
+        <section id="step-0" class="step-section active-step">
+            <div class="text-center z-10 fade-in-up" style="transition-delay: 0.1s;">
+                <h1 class="text-[4rem] md:text-[6rem] leading-none mb-6 gradient-title pb-2">極致抽獎體驗</h1>
+                <h2 class="text-xl md:text-2xl font-medium text-slate-500 tracking-widest mb-10">公平・公開・絕對絲滑</h2>
+                <p class="text-base text-slate-400 mb-14 tracking-wide max-w-lg mx-auto leading-relaxed">
+                    拋棄繁雜的設定，享受最流暢的開獎過程。<br>
+                    為您的直播帶來最專業的視覺饗宴。
+                </p>
+                <button onclick="goToStep(1)" class="btn-modern primary text-lg px-12 py-4">開始啟動系統</button>
             </div>
+        </section>
+
+        <!-- ==================== 第二步: 輸入連結 ==================== -->
+        <section id="step-1" class="step-section">
+            <div class="text-center z-10 w-full max-w-xl px-6 fade-in-up">
+                <div class="inline-block bg-blue-50 text-blue-600 text-xs font-bold tracking-widest mb-6 py-1.5 px-4 rounded-full">步驟一</div>
+                <h2 class="text-3xl font-bold mb-10 tracking-wide text-slate-800">建立直播資料連結</h2>
+                
+                <div class="relative w-full mb-10 flex flex-col items-center">
+                    <input type="text" id="input-url" class="modern-input" placeholder="請貼上 YouTube 直播網址或影片 ID" autocomplete="off">
+                </div>
+                
+                <button id="btn-connect" class="btn-modern primary" onclick="initConnection()">連線並同步資料</button>
+                <button id="btn-next-step1" class="btn-modern hidden" onclick="goToStep(2)">連線成功，前往下一步 ➔</button>
+                
+                <p id="msg-url" class="h-6 mt-6 text-sm text-slate-500 tracking-wide transition-colors duration-300"></p>
+            </div>
+        </section>
+
+        <!-- ==================== 第三步: 條件篩選 ==================== -->
+        <section id="step-2" class="step-section">
+            <div class="text-center z-10 w-full max-w-xl px-6 fade-in-up">
+                <div class="inline-block bg-blue-50 text-blue-600 text-xs font-bold tracking-widest mb-6 py-1.5 px-4 rounded-full">步驟二</div>
+                <h2 class="text-3xl font-bold mb-10 tracking-wide text-slate-800">設定專屬過濾條件</h2>
+                
+                <div class="space-y-8 mb-14 text-left max-w-md mx-auto bg-white p-8 rounded-2xl shadow-sm border border-slate-100">
+                    <div>
+                        <label class="block text-sm text-slate-600 font-bold mb-3 tracking-wide">時間攔截 <span class="text-slate-400 font-normal text-xs ml-1">(選填)</span></label>
+                        <input type="time" id="input-time" class="modern-input w-full text-left" style="max-width: 100%;">
+                        <p class="text-xs text-slate-400 mt-2">僅抽取此時間點之後留言的觀眾</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm text-slate-600 font-bold mb-3 tracking-wide">關鍵字配對 <span class="text-slate-400 font-normal text-xs ml-1">(選填)</span></label>
+                        <input type="text" id="input-keyword" class="modern-input w-full text-left" placeholder="例如：抽我、+1..." style="max-width: 100%;">
+                        <p class="text-xs text-slate-400 mt-2">留言必須包含此關鍵字才具備資格</p>
+                    </div>
+                </div>
+                
+                <div class="flex justify-center items-center gap-6">
+                    <button class="text-slate-400 hover:text-slate-600 font-bold transition-colors text-sm tracking-widest px-4" onclick="goToStep(3)">不需要，直接跳過</button>
+                    <button class="btn-modern primary" onclick="goToStep(3)">完成設定</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 第四步: 開獎儀表板 ==================== -->
+        <section id="step-3" class="step-section p-6 md:p-12">
             
-            <div id="term-output" class="flex-1 overflow-y-auto p-3 text-sm font-mono whitespace-pre-wrap flex flex-col gap-1">
-                <div class="text-green-500">INITIATING YT_EXTRACTOR_V7.0 [NO_LIMITS_READY]...</div>
-                <div class="text-green-500">TYPE <span class="text-white">/help</span> FOR COMMAND LIST.</div>
-            </div>
+            <div class="glass-panel w-full max-w-6xl h-full max-h-[85vh] flex flex-col relative overflow-hidden fade-in-up" style="transition-delay: 0.3s;">
+                
+                <div id="scanner-beam" class="scanner-beam"></div>
 
-            <div class="border-t border-green-500 p-2 flex items-center bg-black">
-                <span class="text-green-500 font-bold mr-2 neon-text">root@sys:~#</span>
-                <input type="text" id="cmd-input" autocomplete="off" spellcheck="false" class="flex-1 bg-transparent text-green-400 font-mono text-sm caret-transparent focus:outline-none placeholder-green-900" placeholder="ENTER COMMAND...">
-                <span class="w-2 h-4 bg-green-500 input-blink ml-1"></span>
-            </div>
-        </div>
+                <div class="h-[72px] border-b border-slate-200/60 flex items-center justify-between px-8 shrink-0 relative z-20 bg-white/50">
+                    <div class="flex items-center gap-4">
+                        <span class="text-slate-800 font-black tracking-widest text-lg">系統控制台</span>
+                        <span id="label-filter" class="px-3 py-1 bg-slate-100 text-slate-600 text-xs rounded-md border border-slate-200 hidden font-medium"></span>
+                    </div>
+                    <button id="btn-draw" class="btn-modern primary py-2.5 px-8 text-sm flex items-center gap-2" onclick="executeDraw()">
+                        <span id="btn-draw-text">抽出幸運兒</span>
+                    </button>
+                </div>
 
-        <div class="panel-border flex flex-col col-span-1 overflow-hidden bg-black/40">
-            <div class="border-b border-green-500 p-2 bg-green-900/30 text-xs font-bold tracking-widest text-yellow-500 flex justify-between">
-                <span>[!] SURVEILLANCE_NET</span>
-                <i class="fa-solid fa-crosshairs"></i>
-            </div>
-            
-            <div id="target-info" class="hidden p-2 border-b border-green-800 bg-green-900/20 flex flex-col gap-2 relative">
-                <div class="absolute top-2 right-2 text-[10px] text-red-500 animate-pulse font-bold border border-red-500 px-1">LOCKED</div>
-                <div class="flex items-center gap-3">
-                    <img id="target-avatar" src="" class="w-12 h-12 border-2 border-yellow-500 filter grayscale contrast-125 object-cover">
-                    <div class="flex-1 min-w-0">
-                        <div class="text-[10px] text-yellow-500 tracking-widest">TARGET_ID: <span id="target-hash"></span></div>
-                        <div id="target-name" class="text-sm font-bold text-white truncate neon-yellow">N/A</div>
+                <div class="flex-1 flex flex-col lg:flex-row overflow-hidden relative z-10">
+                    
+                    <div class="lg:w-2/5 border-b lg:border-b-0 lg:border-r border-slate-200/60 flex flex-col items-center justify-center p-8 relative shrink-0 bg-slate-50/50">
+                        
+                        <div id="draw-idle" class="absolute inset-0 flex flex-col items-center justify-center transition-all duration-500">
+                            <div class="w-32 h-32 rounded-full border-2 border-dashed border-blue-200 flex items-center justify-center mb-6 animate-[spin_20s_linear_infinite]">
+                                <div class="w-24 h-24 rounded-full border border-slate-200 flex items-center justify-center bg-white shadow-sm"></div>
+                            </div>
+                            <p class="text-slate-400 font-bold tracking-widest text-sm animate-pulse">等待抽取指令</p>
+                        </div>
+
+                        <div id="status-label" class="absolute top-8 text-xs font-black tracking-widest opacity-0 transition-opacity duration-300 py-1.5 px-4 rounded-full bg-white shadow-sm border border-slate-100">
+                            準備中
+                        </div>
+
+                        <div id="draw-result" class="flex flex-col items-center opacity-0 scale-95 transition-all duration-500 mt-8 w-full">
+                            
+                            <div class="relative w-40 h-40 mb-8 avatar-container rounded-full">
+                                <svg class="absolute -inset-4 w-[calc(100%+2rem)] h-[calc(100%+2rem)] animate-[spin_10s_linear_infinite]" viewBox="0 0 100 100">
+                                    <circle cx="50" cy="50" r="48" fill="none" stroke="#e2e8f0" stroke-width="2" stroke-dasharray="6 6" />
+                                    <path d="M 50 2 A 48 48 0 0 1 98 50" fill="none" stroke="#3b82f6" stroke-width="3" stroke-linecap="round" />
+                                </svg>
+                                <img id="target-avatar" src="" class="w-full h-full rounded-full object-cover relative z-10 border-4 border-white shadow-lg bg-slate-100">
+                            </div>
+                            
+                            <div class="h-12 w-full px-4 flex justify-center items-center mb-2">
+                                <h3 id="target-name" class="text-3xl md:text-4xl font-black text-slate-800 text-center truncate w-full">使用者名稱</h3>
+                            </div>
+                            
+                            <p id="target-id" class="text-sm text-slate-400 font-mono tracking-wide h-6 mt-1">帳號 ID: <span>-</span></p>
+                        </div>
+                    </div>
+
+                    <div class="flex-1 flex flex-col overflow-hidden bg-white">
+                        <div class="px-8 py-4 border-b border-slate-100 flex justify-between items-center shrink-0 bg-slate-50/50">
+                            <span class="text-sm font-bold text-slate-600 tracking-wide">留言同步紀錄</span>
+                            <span class="text-xs text-slate-500 font-mono flex items-center gap-2 font-medium">
+                                <div class="w-2 h-2 rounded-full bg-slate-300" id="log-dot"></div> 
+                                <!-- 修正：為文字加上明確的 ID，避免操作 DOM 節點時出錯 -->
+                                <span id="log-text">系統待機</span>
+                            </span>
+                        </div>
+                        <div id="tracker-list" class="flex-1 overflow-y-auto p-8 space-y-4 bg-slate-50/30">
+                            <!-- 空狀態提示 -->
+                            <div class="flex items-center justify-center h-full text-slate-400 text-sm font-medium tracking-wide" id="log-empty">
+                                目前無留言紀錄
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
+        </section>
 
-            <div class="border-b border-green-900 bg-green-950/30 text-[10px] text-green-600 px-2 py-1 tracking-widest text-center flex flex-col">
-                <span>DECRYPTED_LOGS</span>
-                <span id="tracker-filter-time" class="text-yellow-600 font-bold"></span>
-            </div>
-            <div id="tracker-list" class="flex-1 overflow-y-auto p-2 text-xs space-y-2 relative">
-                <div id="tracker-empty" class="text-green-800 text-center mt-10">
-                    NO TARGET ACQUIRED.<br>EXECUTE DRAW COMMAND TO INITIATE TRACE.
-                </div>
-            </div>
-        </div>
-    </main>
+    </div>
 
     <script>
+        const slideContainer = document.getElementById('slide-container');
+        const sections = document.querySelectorAll('.step-section');
+        const globalStatus = document.getElementById('global-status');
+        let currentStepIdx = 0;
+
+        function goToStep(stepIndex) {
+            sections[currentStepIdx].classList.remove('active-step');
+            currentStepIdx = stepIndex;
+            slideContainer.style.transform = `translateY(-${stepIndex * 100}vh)`;
+            
+            setTimeout(() => { sections[currentStepIdx].classList.add('active-step'); }, 300);
+
+            if (stepIndex > 0) globalStatus.classList.remove('opacity-0');
+            if (stepIndex === 3) updateFilterLabel();
+        }
+
+        window.addEventListener('wheel', (e) => { e.preventDefault(); }, { passive: false });
+        window.addEventListener('touchmove', (e) => { e.preventDefault(); }, { passive: false });
+
         const MY_API_KEY = 'AIzaSyAYQnHhRUEewqTVDZmeTxV6hRXZFt_ZWtY';
         let viewersMap = new Map(); 
-        let currentWinnerId = null;
         let isConnected = false;
         let isDrawing = false;
-        let activeTimeFilter = null;
-        let activeKwFilter = null; 
+        let currentWinnerId = null;
         
         let currentVideoId = '';
         let liveChatId = '';
@@ -152,193 +366,67 @@
         let pollTimeout = null;
         let statsTimeout = null;
 
-        const termOutput = document.getElementById('term-output');
-        const cmdInput = document.getElementById('cmd-input');
-        const sysStatus = document.getElementById('sys-status');
-        const statsLive = document.getElementById('stats-live');
-        const statsPool = document.getElementById('stats-pool');
-        const liveChatList = document.getElementById('live-chat-list');
-        
-        const targetInfo = document.getElementById('target-info');
-        const targetAvatar = document.getElementById('target-avatar');
-        const targetName = document.getElementById('target-name');
-        const targetHash = document.getElementById('target-hash');
-        const trackerList = document.getElementById('tracker-list');
-        const trackerEmpty = document.getElementById('tracker-empty');
-        const trackerFilterTime = document.getElementById('tracker-filter-time');
-
-        setInterval(() => {
-            document.getElementById('clock').innerText = new Date().toLocaleTimeString('en-GB');
-        }, 1000);
-
-        function printLog(msg, type = 'info', isHTML = false) {
-            const div = document.createElement('div');
-            const time = new Date().toLocaleTimeString('en-GB');
-            let prefix = `[${time}] `;
-            
-            if (type === 'error') { div.className = 'text-red-500'; prefix += '[ERR] '; }
-            else if (type === 'success') { div.className = 'text-green-300 font-bold'; prefix += '[OK] '; }
-            else if (type === 'warn') { div.className = 'text-yellow-500'; prefix += '[WARN] '; }
-            else { div.className = 'text-green-600'; prefix += '[SYS] '; }
-
-            if (isHTML) {
-                div.innerHTML = `<span class="text-green-800">${prefix}</span>${msg}`;
-            } else {
-                div.innerText = prefix + msg;
-            }
-            
-            termOutput.appendChild(div);
-            termOutput.scrollTop = termOutput.scrollHeight;
-        }
-
-        function printHelp() {
-            const helpText = `
-AVAILABLE COMMANDS:
--------------------
-<span class="text-white">/connect [URL/ID]</span>               - INJECT INTO YOUTUBE LIVE STREAM
-<span class="text-white">/disconnect</span>                     - TERMINATE CONNECTION
-<span class="text-white">/start -d [MMDD] [-t TIME] [-kw TEXT]</span> - INITIATE DRAW ALGORITHM
-<span class="text-white">/clear</span>                          - CLEAR CONSOLE LOGS
-<span class="text-white">/help</span>                           - DISPLAY THIS MENU
--------------------`;
-            printLog(helpText, 'info', true);
-        }
-
-        cmdInput.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') {
-                const cmd = cmdInput.value.trim();
-                cmdInput.value = '';
-                if (!cmd) return;
-
-                printLog(`<span class="text-white font-bold">root@sys:~#</span> ${cmd}`, 'info', true);
-                processCommand(cmd);
-            }
-        });
-
-        document.addEventListener('click', () => {
-            if(window.getSelection().toString().length === 0) {
-                cmdInput.focus();
-            }
-        });
-        cmdInput.focus();
-
-        function processCommand(cmd) {
-            let args = cmd.replace(/\s+/g, ' ').split(' ');
-            const mainCmd = args[0].toLowerCase();
-
-            switch (mainCmd) {
-                case '/help':
-                    printHelp();
-                    break;
-                case '/clear':
-                    termOutput.innerHTML = '';
-                    break;
-                case '/connect':
-                    if (args.length < 2) return printLog("MISSING PARAMETER: [URL/ID]", "error");
-                    startConnection(args[1]);
-                    break;
-                case '/disconnect':
-                    stopConnection();
-                    break;
-                case '/start':
-                    let dateArg = null;
-                    let timeArg = null;
-                    let kwArg = null;
-
-                    for (let i = 1; i < args.length; i++) {
-                        if (args[i] === '-d') {
-                            dateArg = args[i+1];
-                            i++;
-                        } else if (args[i] === '-t') {
-                            timeArg = args[i+1];
-                            i++;
-                        } else if (args[i] === '-kw') {
-                            let kwParts = [];
-                            let j = i + 1;
-                            while (j < args.length && !['-d', '-t', '-kw'].includes(args[j])) {
-                                kwParts.push(args[j]);
-                                j++;
-                            }
-                            kwArg = kwParts.join(' ');
-                            i = j - 1; 
-                        }
-                    }
-
-                    if (dateArg) {
-                        verifyAndStartDraw(dateArg, timeArg, kwArg);
-                    } else {
-                        printLog("SYNTAX ERROR: DATE FLAG (-d) IS MANDATORY.", "error");
-                    }
-                    break;
-                default:
-                    printLog(`COMMAND NOT FOUND: ${mainCmd}`, 'error');
-            }
+        function showMsg(text, type = 'normal') {
+            const msgUrl = document.getElementById('msg-url');
+            msgUrl.innerText = text;
+            msgUrl.className = `h-6 mt-6 text-sm font-medium tracking-wide transition-colors duration-300 ${type === 'error' ? 'text-red-500' : (type === 'success' ? 'text-green-600' : 'text-slate-500')}`;
         }
 
         function extractVideoId(url) {
             const regExp = /^.*(youtu\.be\/|v\/|u\/\w\/|embed\/|live\/|watch\?v=|\&v=)([^#\&\?]*).*/;
             const match = url.match(regExp);
-            if (match && match[2].length === 11) return match[2];
-            else if (url.length === 11) return url; 
-            return null;
+            return (match && match[2].length === 11) ? match[2] : (url.length === 11 ? url : null);
         }
 
-        async function startConnection(url) {
-            if (isConnected) return printLog("ALREADY CONNECTED. DISCONNECT FIRST.", "warn");
-            
+        async function initConnection() {
+            const url = document.getElementById('input-url').value.trim();
+            if (!url) return showMsg('錯誤：請輸入有效的 YouTube 連結', 'error');
+
             const videoId = extractVideoId(url);
-            if (!videoId) return printLog("INVALID TARGET ID/URL.", "error");
+            if (!videoId) return showMsg('錯誤：無法解析此連結格式', 'error');
 
             currentVideoId = videoId;
-            printLog("BYPASSING FIREWALL...", "warn");
+            const btnConnect = document.getElementById('btn-connect');
+            btnConnect.disabled = true;
+            btnConnect.innerText = '正在連線中...';
+            showMsg('正在與 YouTube 伺服器進行驗證...', 'normal');
 
             try {
                 const videoRes = await fetch(`https://www.googleapis.com/youtube/v3/videos?part=liveStreamingDetails&id=${videoId}&key=${MY_API_KEY}`);
                 const videoData = await videoRes.json();
 
                 if (videoData.error) throw new Error(videoData.error.message);
-                if (!videoData.items?.length) throw new Error("TARGET STREAM NOT FOUND OR OFFLINE.");
+                if (!videoData.items?.length) throw new Error("找不到該直播，請確認為公開狀態");
                 
                 const details = videoData.items[0].liveStreamingDetails;
-                if (!details?.activeLiveChatId) throw new Error("NO ACTIVE CHAT DETECTED.");
+                if (!details?.activeLiveChatId) throw new Error("此直播未開啟聊天室功能");
 
                 liveChatId = details.activeLiveChatId;
                 nextPageToken = '';
                 
                 if(details.concurrentViewers) {
-                    statsLive.innerText = parseInt(details.concurrentViewers).toLocaleString();
+                    document.getElementById('stats-live').innerText = parseInt(details.concurrentViewers).toLocaleString();
                 }
                 
                 isConnected = true;
-                sysStatus.innerText = "ONLINE";
-                sysStatus.className = "neon-text";
+                showMsg('連線成功，正在匯入留言資料。', 'success');
                 
-                printLog(`CONNECTION ESTABLISHED. CHAT_ID: ${liveChatId.substring(0,10)}...`, "success");
-                printLog("MAXIMIZING PACKET CAPTURE RATE. LISTENING...", "info");
+                btnConnect.classList.add('hidden');
+                document.getElementById('btn-next-step1').classList.remove('hidden');
                 
                 viewersMap.clear();
-                statsPool.innerText = "0";
-                liveChatList.innerHTML = ''; 
+                document.getElementById('stats-pool').innerText = "0";
                 
                 pollChat();
                 pollStats();
+                
+                setTimeout(() => { goToStep(2); }, 1000);
 
             } catch (err) {
-                printLog(`CONNECTION FAILED: ${err.message}`, "error");
+                showMsg(`連線失敗：${err.message}`, 'error');
+                btnConnect.disabled = false;
+                btnConnect.innerText = '重新連線';
             }
-        }
-
-        function stopConnection() {
-            if (!isConnected) return printLog("SYSTEM ALREADY OFFLINE.", "warn");
-            if (pollTimeout) clearTimeout(pollTimeout);
-            if (statsTimeout) clearTimeout(statsTimeout);
-            
-            isConnected = false;
-            sysStatus.innerText = "OFFLINE";
-            sysStatus.className = "neon-red";
-            statsLive.innerText = "0";
-            
-            printLog("CONNECTION TERMINATED BY USER.", "warn");
         }
 
         async function pollStats() {
@@ -346,9 +434,9 @@ AVAILABLE COMMANDS:
             try {
                 const res = await fetch(`https://www.googleapis.com/youtube/v3/videos?part=liveStreamingDetails&id=${currentVideoId}&key=${MY_API_KEY}`);
                 const data = await res.json();
-                if (data.items && data.items.length > 0) {
+                if (data.items?.length > 0) {
                     const viewers = data.items[0].liveStreamingDetails.concurrentViewers;
-                    if (viewers) statsLive.innerText = parseInt(viewers).toLocaleString();
+                    if (viewers) document.getElementById('stats-live').innerText = parseInt(viewers).toLocaleString();
                 }
             } catch (err) {}
             statsTimeout = setTimeout(pollStats, 30000);
@@ -369,7 +457,6 @@ AVAILABLE COMMANDS:
 
                 pollTimeout = setTimeout(pollChat, data.pollingIntervalMillis || 3000);
             } catch (err) {
-                printLog("CHAT CONNECTION LOST. RETRYING...", "error");
                 pollTimeout = setTimeout(pollChat, 10000); 
             }
         }
@@ -381,176 +468,180 @@ AVAILABLE COMMANDS:
                 const authorAvatar = msg.authorDetails.profileImageUrl;
                 const text = msg.snippet.displayMessage;
                 const d = msg.snippet.publishedAt ? new Date(msg.snippet.publishedAt) : new Date();
-                const timeStr = d.toLocaleTimeString('en-GB');
+                const timeStr = d.toLocaleTimeString('zh-TW', {hour12: false});
 
                 let viewer = viewersMap.get(authorId);
                 if (!viewer) {
                     viewer = { id: authorId, name: authorName, avatar: authorAvatar, messages: [] };
                     viewersMap.set(authorId, viewer);
-                    statsPool.innerText = viewersMap.size;
+                    document.getElementById('stats-pool').innerText = viewersMap.size;
                 }
-                
                 viewer.messages.push({ text: text, time: timeStr });
-                appendLiveGlobalChat(authorName, text, timeStr);
-
-                if (currentWinnerId === authorId) {
-                    if (!activeTimeFilter || timeStr >= activeTimeFilter) {
-                        appendTrackerMessage(text, timeStr, true);
+                
+                if (currentWinnerId === authorId && !isDrawing) {
+                    const filterTime = document.getElementById('input-time').value ? document.getElementById('input-time').value + ":00" : null;
+                    if (!filterTime || timeStr >= filterTime) {
+                        appendLog(text, timeStr, true);
                     }
                 }
             });
         }
 
-        function appendLiveGlobalChat(authorName, text, timeStr) {
-            const isScrollAtBottom = liveChatList.scrollHeight - liveChatList.scrollTop <= liveChatList.clientHeight + 20;
-
-            const div = document.createElement('div');
-            div.className = 'msg-pop mb-1 leading-tight';
-            div.innerHTML = `
-                <span class="text-green-700">[${timeStr}]</span> 
-                <span class="text-white font-bold">${escapeHTML(authorName)}:</span> 
-                <span class="text-green-500">${escapeHTML(text)}</span>
-            `;
+        function updateFilterLabel() {
+            const time = document.getElementById('input-time').value;
+            const kw = document.getElementById('input-keyword').value.trim();
+            const label = document.getElementById('label-filter');
             
-            liveChatList.appendChild(div);
-
-            if (liveChatList.children.length > 2000) {
-                liveChatList.removeChild(liveChatList.firstChild);
-            }
-
-            if (isScrollAtBottom) {
-                liveChatList.scrollTop = liveChatList.scrollHeight;
-            }
-        }
-
-        function getTodayFormats() {
-            const today = new Date();
-            const m = String(today.getMonth() + 1).padStart(2, '0');
-            const d = String(today.getDate()).padStart(2, '0');
-            return [`${m}${d}`];
-        }
-
-        function verifyAndStartDraw(inputDate, inputTime, keyword) {
-            if (viewersMap.size === 0) return printLog("ABORT: EXTRACTION POOL IS EMPTY.", "error");
-            if (isDrawing) return printLog("ALGORITHM ALREADY RUNNING.", "warn");
-
-            const validDates = getTodayFormats();
-            if (!validDates.includes(inputDate)) {
-                return printLog(`AUTHORIZATION DENIED. REQUIRED DATE: ${validDates[0]}`, "error");
-            }
-
-            let cutoffTime = null;
-            if (inputTime) {
-                cutoffTime = inputTime;
-                if (/^\d{2}:\d{2}$/.test(cutoffTime)) {
-                    cutoffTime += ":00";
-                }
-            }
-            activeTimeFilter = cutoffTime; 
-            activeKwFilter = keyword || null; 
-
-            printLog("AUTHORIZATION ACCEPTED.", "success");
+            let parts = [];
+            if (time) parts.push(`時間 > ${time}`);
+            if (kw) parts.push(`包含 "${kw}"`);
             
-            let filterMsg = `APPLYING FILTERS...`;
-            if (cutoffTime || keyword) {
-                filterMsg = `APPLYING`;
-                if (cutoffTime) filterMsg += ` [TIME >= ${cutoffTime}]`;
-                if (keyword) filterMsg += ` [KW: "${keyword}"]`;
-                filterMsg += `...`;
+            if (parts.length > 0) {
+                label.innerText = '篩選條件：' + parts.join(' | ');
+                label.classList.remove('hidden');
             } else {
-                filterMsg = `NO FILTERS DETECTED. ALL IDENTITIES ELIGIBLE...`;
+                label.classList.add('hidden');
             }
-            printLog(filterMsg, "warn");
+        }
 
+        function easeOutCubic(t) {
+            return 1 - Math.pow(1 - t, 3);
+        }
+
+        function executeDraw() {
+            if (!isConnected) { alert('系統提示：尚未建立連線'); goToStep(1); return; }
+            if (viewersMap.size === 0) return alert("資料池目前為空，請稍候讓留言匯入。");
+            if (isDrawing) return;
+
+            const rawTime = document.getElementById('input-time').value;
+            const rawKeyword = document.getElementById('input-keyword').value.trim();
+            const cutoffTime = rawTime ? rawTime + ":00" : null;
             let eligibleViewers = [];
+
             viewersMap.forEach(viewer => {
-                let validMessages = viewer.messages;
-                
-                if (cutoffTime) {
-                    validMessages = validMessages.filter(m => m.time >= cutoffTime);
-                }
-                
-                if (validMessages.length > 0) {
-                    if (keyword) {
-                        const hasKeyword = validMessages.some(m => m.text.includes(keyword));
-                        if (hasKeyword) {
-                            eligibleViewers.push({ ...viewer, messages: validMessages });
-                        }
+                let validMsgs = viewer.messages;
+                if (cutoffTime) validMsgs = validMsgs.filter(m => m.time >= cutoffTime);
+                if (validMsgs.length > 0) {
+                    if (rawKeyword) {
+                        if (validMsgs.some(m => m.text.includes(rawKeyword))) eligibleViewers.push({ ...viewer, messages: validMsgs });
                     } else {
-                        eligibleViewers.push({ ...viewer, messages: validMessages });
+                        eligibleViewers.push({ ...viewer, messages: validMsgs });
                     }
                 }
             });
 
-            if (eligibleViewers.length === 0) {
-                return printLog(`ABORT: NO VALID IDENTITIES FOUND MATCHING CRITERIA.`, "error");
-            }
+            if (eligibleViewers.length === 0) return alert("找不到符合過濾條件的人選，請放寬條件。");
 
-            printLog(`FILTER COMPLETE. ${eligibleViewers.length} ELIGIBLE TARGETS EXTRACTED.`, "success");
-            printLog("EXECUTING RANDOMIZATION ALGORITHM...", "warn");
-            
             isDrawing = true;
             currentWinnerId = null;
             
-            targetInfo.classList.add('hidden');
-            trackerEmpty.classList.remove('hidden');
-            trackerList.innerHTML = '';
-            trackerList.appendChild(trackerEmpty);
+            const btn = document.getElementById('btn-draw');
+            const btnText = document.getElementById('btn-draw-text');
+            btn.disabled = true;
+            btnText.innerText = '正在進行抽取...';
             
-            let displayLabel = `FILTER: `;
-            if (!cutoffTime && !keyword) displayLabel += `ALL_MESSAGES`;
-            if (cutoffTime) displayLabel += `>${cutoffTime} `;
-            if (keyword) displayLabel += `| KW:"${keyword}"`;
-            trackerFilterTime.innerText = displayLabel;
-
-            let ticks = 0;
-            const maxTicks = 35; 
+            // 【修復核心點】
+            // 安全地處理空提示，而不是粗暴地清空整個 innerHTML 導致 ID 遺失
+            const emptyMsg = document.getElementById('log-empty');
+            if (emptyMsg) emptyMsg.style.display = 'none';
             
-            const animLine = document.createElement('div');
-            animLine.className = 'text-yellow-400 font-mono decrypt-anim mt-2 mb-2 text-center text-lg bg-green-900/30 py-1';
-            termOutput.appendChild(animLine);
+            // 清空舊的留言卡片，保留外層容器的乾淨
+            document.getElementById('tracker-list').innerHTML = '';
+            
+            document.getElementById('draw-idle').style.opacity = '0';
+            document.getElementById('draw-idle').style.pointerEvents = 'none';
+            document.getElementById('scanner-beam').style.display = 'block';
+            
+            const resultUI = document.getElementById('draw-result');
+            const statusLabel = document.getElementById('status-label');
+            
+            resultUI.classList.remove('opacity-0', 'scale-95', 'lock-in-pop');
+            resultUI.classList.add('opacity-100', 'scale-100', 'is-rolling');
+            
+            statusLabel.innerText = "資料解析中...";
+            statusLabel.classList.remove('opacity-0', 'text-green-600', 'text-slate-500');
+            statusLabel.classList.add('opacity-100', 'text-blue-600');
+            
+            document.getElementById('log-dot').classList.replace('bg-slate-300', 'bg-blue-500');
+            document.getElementById('log-dot').classList.replace('bg-green-500', 'bg-blue-500');
+            document.getElementById('log-dot').classList.add('animate-pulse');
+            
+            // 使用專屬 ID 更新狀態文字，避免覆蓋出錯
+            document.getElementById('log-text').innerText = "即時運算中";
 
-            const roll = setInterval(() => {
-                const random = eligibleViewers[Math.floor(Math.random() * eligibleViewers.length)];
-                animLine.innerText = `DECRYPTING... [ ${random.id.substring(0,12)} :: ${random.name.toUpperCase()} ]`;
-                termOutput.scrollTop = termOutput.scrollHeight;
+            const finalWinner = eligibleViewers[Math.floor(Math.random() * eligibleViewers.length)];
+            const allUsers = Array.from(viewersMap.values());
 
-                if (++ticks >= maxTicks) {
-                    clearInterval(roll);
-                    animLine.remove();
-                    finishDraw(eligibleViewers); 
-                }
-            }, 60);
+            startRollingAnimation(allUsers, finalWinner, rawKeyword);
         }
 
-        function finishDraw(eligibleArr) {
-            const winner = eligibleArr[Math.floor(Math.random() * eligibleArr.length)];
-            currentWinnerId = winner.id;
-            isDrawing = false;
+        function startRollingAnimation(pool, winner, rawKeyword) {
+            let startTime = null;
+            let lastUpdateTime = 0;
+            const duration = 3000;
 
-            const winBanner = `
-<span class="text-yellow-400 font-bold">========================================</span>
-<span class="neon-yellow font-bold text-xl"> TARGET ACQUIRED: ${winner.name.toUpperCase()} </span>
-<span class="text-yellow-400 font-bold">========================================</span>`;
-            printLog(winBanner, 'success', true);
+            const avatarEl = document.getElementById('target-avatar');
+            const nameEl = document.getElementById('target-name');
+            const idEl = document.getElementById('target-id');
 
-            trackerEmpty.classList.add('hidden');
-            targetInfo.classList.remove('hidden');
-            targetInfo.classList.add('flex');
-            
-            targetAvatar.src = winner.avatar;
-            targetName.innerText = winner.name;
-            targetHash.innerText = "0x" + winner.id.substring(0, 8);
-            
-            trackerList.innerHTML = '';
-            
-            if (winner.messages.length > 0) {
-                winner.messages.forEach(m => {
-                    appendTrackerMessage(m.text, m.time, false);
-                });
-            } else {
-                trackerList.innerHTML = '<div class="text-green-800 text-center mt-2">NO VALID LOGS FOUND.</div>';
+            function step(timestamp) {
+                if (!startTime) startTime = timestamp;
+                const elapsed = timestamp - startTime;
+                let progress = Math.min(elapsed / duration, 1);
+                
+                const easedProgress = easeOutCubic(progress);
+                const currentInterval = 30 + (easedProgress * 370);
+
+                if (timestamp - lastUpdateTime > currentInterval) {
+                    const randomUser = pool[Math.floor(Math.random() * pool.length)];
+                    avatarEl.src = randomUser.avatar;
+                    nameEl.innerText = randomUser.name;
+                    idEl.innerHTML = `帳號 ID: <span class="text-slate-600">${randomUser.id.substring(0, 10)}...</span>`;
+                    
+                    lastUpdateTime = timestamp;
+                }
+
+                if (progress < 1) {
+                    requestAnimationFrame(step);
+                } else {
+                    finalizeDraw(winner, rawKeyword);
+                }
             }
+            requestAnimationFrame(step);
+        }
+
+        function finalizeDraw(winner, rawKeyword) {
+            currentWinnerId = winner.id;
+            
+            const resultUI = document.getElementById('draw-result');
+            const statusLabel = document.getElementById('status-label');
+            
+            resultUI.classList.remove('is-rolling');
+            void resultUI.offsetWidth; 
+            resultUI.classList.add('lock-in-pop');
+
+            document.getElementById('target-avatar').src = winner.avatar;
+            document.getElementById('target-name').innerText = winner.name;
+            document.getElementById('target-id').innerHTML = `帳號 ID: <span class="text-slate-500 font-bold">${winner.id}</span>`;
+            
+            document.getElementById('scanner-beam').style.display = 'none';
+            statusLabel.innerText = "已鎖定幸運兒";
+            statusLabel.classList.replace('text-blue-600', 'text-green-600');
+            
+            document.getElementById('log-dot').classList.replace('bg-blue-500', 'bg-green-500');
+            document.getElementById('log-dot').classList.remove('animate-pulse');
+            document.getElementById('log-text').innerText = "同步完成";
+
+            isDrawing = false;
+            const btn = document.getElementById('btn-draw');
+            btn.disabled = false;
+            document.getElementById('btn-draw-text').innerText = '重新抽獎一次';
+
+            winner.messages.forEach((m, idx) => {
+                setTimeout(() => {
+                    appendLog(m.text, m.time, false, rawKeyword);
+                }, 200 + (idx * 150));
+            });
         }
 
         function escapeHTML(str) {
@@ -560,37 +651,36 @@ AVAILABLE COMMANDS:
         function highlightKeyword(text, kw) {
             let escapedText = escapeHTML(text);
             if (!kw) return escapedText;
-            
-            const escapedKw = escapeHTML(kw);
-            const regex = new RegExp(`(${escapedKw})`, 'gi');
-            return escapedText.replace(regex, `<span class="bg-yellow-500 text-black font-bold px-1 rounded shadow-[0_0_5px_#ff0]">$1</span>`);
+            const regex = new RegExp(`(${escapeHTML(kw)})`, 'gi');
+            return escapedText.replace(regex, `<span class="bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded font-bold">$1</span>`);
         }
 
-        function appendTrackerMessage(text, timeStr, isNew = false) {
-            if (trackerList.innerHTML.includes('NO VALID LOGS')) trackerList.innerHTML = '';
-
-            const div = document.createElement('div');
-            const bg = isNew ? 'bg-green-900/60 border border-yellow-500 shadow-[0_0_8px_rgba(255,255,0,0.5)] msg-pop' : 'bg-black/50 border border-green-800/50';
-            const textColor = isNew ? 'text-yellow-300' : 'text-green-500';
+        function appendLog(text, timeStr, isNew = false, currentKw = null) {
+            if (!currentKw) currentKw = document.getElementById('input-keyword').value.trim();
             
-            const processedText = highlightKeyword(text, activeKwFilter);
-
-            div.className = `p-2 rounded ${bg}`;
+            const list = document.getElementById('tracker-list');
+            const div = document.createElement('div');
+            
+            const bgClass = isNew ? 'bg-blue-50 border-blue-200' : 'bg-white border-slate-200';
+            
+            div.className = `p-5 rounded-2xl border shadow-sm ${bgClass} transform transition-all duration-300 opacity-0 translate-y-4`;
             div.innerHTML = `
-                <div class="text-[9px] text-green-700 mb-1 flex justify-between border-b border-green-900/50 pb-1">
-                    <span>> LOG_${timeStr}</span>
-                    ${isNew ? '<span class="text-yellow-500 font-bold bg-black px-1 border border-yellow-500/50">[LIVE_INTERCEPT]</span>' : '<span class="text-green-800">[DECRYPTED_PAST]</span>'}
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-xs text-slate-400 font-mono">${timeStr}</span>
+                    ${isNew ? '<span class="text-[10px] text-blue-600 font-black px-2 py-0.5 bg-blue-100 rounded tracking-widest animate-pulse">即時留言</span>' : ''}
                 </div>
-                <div class="text-xs break-words pt-1 ${textColor}">${processedText}</div>
+                <div class="text-[15px] text-slate-700 break-words leading-relaxed font-medium">${highlightKeyword(text, currentKw)}</div>
             `;
             
-            trackerList.prepend(div); 
+            list.prepend(div);
+            
+            requestAnimationFrame(() => {
+                div.classList.remove('opacity-0', 'translate-y-4');
+            });
         }
-        
-        setTimeout(() => printLog("SYSTEM BOOT COMPLETED.", "success"), 500);
-        setTimeout(() => printHelp(), 1000);
     </script>
 </body>
 </html>
+
 
 
