@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>幸運抽獎系統 v13.2 (純白防滑鎖定版)</title>
+    <title>幸運抽獎系統 v13.4 (純白防滑文字優化版)</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;500;800;900&family=Noto+Sans+TC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
     
@@ -290,7 +290,8 @@
                         <span id="label-filter" class="px-3 py-1 bg-slate-100 text-slate-600 text-xs rounded-md border border-slate-200 hidden font-medium"></span>
                     </div>
                     <button id="btn-draw" class="btn-modern primary py-2.5 px-8 text-sm flex items-center gap-2" onclick="executeDraw()">
-                        <span id="btn-draw-text">抽出幸運兒</span>
+                        <!-- 調整按鈕文字 -->
+                        <span id="btn-draw-text">開始抽獎</span>
                     </button>
                 </div>
 
@@ -552,7 +553,8 @@
             const btn = document.getElementById('btn-draw');
             const btnText = document.getElementById('btn-draw-text');
             btn.disabled = true;
-            btnText.innerText = '正在進行抽取...';
+            // 點擊後按鈕顯示的文字
+            btnText.innerText = '抽獎中...';
             
             const emptyMsg = document.getElementById('log-empty');
             if (emptyMsg) emptyMsg.style.display = 'none';
@@ -569,7 +571,8 @@
             resultUI.classList.remove('opacity-0', 'scale-95', 'lock-in-pop');
             resultUI.classList.add('opacity-100', 'scale-100', 'is-rolling');
             
-            statusLabel.innerText = "資料解析中...";
+            // 調整狀態標籤的文字
+            statusLabel.innerText = "抽獎中...";
             statusLabel.classList.remove('opacity-0', 'text-green-600', 'text-slate-500');
             statusLabel.classList.add('opacity-100', 'text-blue-600');
             
@@ -635,7 +638,8 @@
             document.getElementById('target-id').innerHTML = `帳號 ID: <span class="text-slate-500 font-bold">${winner.id}</span>`;
             
             document.getElementById('scanner-beam').style.display = 'none';
-            statusLabel.innerText = "已鎖定幸運兒";
+            // 修改此處文案
+            statusLabel.innerText = "已鎖定中獎者";
             statusLabel.classList.replace('text-blue-600', 'text-green-600');
             
             document.getElementById('log-dot').classList.replace('bg-blue-500', 'bg-green-500');
@@ -645,6 +649,7 @@
             isDrawing = false;
             const btn = document.getElementById('btn-draw');
             btn.disabled = false;
+            // 抽獎完成後顯示的文字
             document.getElementById('btn-draw-text').innerText = '重新抽獎一次';
 
             winner.messages.forEach((m, idx) => {
