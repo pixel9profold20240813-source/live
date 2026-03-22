@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YT_HACKER_TERMINAL_v7.0</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@300;400;700&display=swap');
+        
+        body {
+            font-family: 'Fira Code', monospace;
+            background-color: #050505;
+            color: #0f0;
+            overflow: hidden;
+            margin: 0;
+            padding: 0;
+        }
+
+        body::after {
+            content: " ";
+            display: block;
+            position: absolute;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            z-index: 50;
+            background-size: 100% 2px, 3px 100%;
+            pointer-events: none;
+        }
+
+        .neon-text { text-shadow: 0 0 5px #0f0, 0 0 10px #0f0, 0 0 20px #03a003; }
+        .neon-red { color: #f00; text-shadow: 0 0 5px #f00, 0 0 10px #f00; }
+        .neon-yellow { color: #ff0; text-shadow: 0 0 5px #ff0, 0 0 10px #ff0; }
+        .neon-blue { color: #0df; text-shadow: 0 0 5px #0df, 0 0 10px #0df; }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #001100; border-left: 1px solid #0f0; }
+        ::-webkit-scrollbar-thumb { background: #0f0; }
+
+        .panel-border {
+            border: 1px solid #0f0;
+            box-shadow: inset 0 0 10px rgba(0, 255, 0, 0.2);
+            background: rgba(0, 20, 0, 0.6);
+        }
+
+        .input-blink { animation: blink 1s step-end infinite; }
+        @keyframes blink { 50% { opacity: 0; } }
+
+        .decrypt-anim { animation: decrypt 0.1s infinite; }
+        @keyframes decrypt {
+            0% { opacity: 1; }
+            50% { opacity: 0.8; transform: translateX(1px); }
+            100% { opacity: 1; transform: translateX(-1px); }
+        }
+
+        .msg-pop { animation: popIn 0.2s ease-out forwards; }
+        @keyframes popIn {
+            0% { opacity: 0; transform: translateX(-5px); }
+            100% { opacity: 1; transform: translateX(0); }
+        }
+
+        input:focus { outline: none; }
+    </style>
+</head>
+<body class="h-screen flex flex-col p-2 gap-2 relative">
+
+    <header class="panel-border p-2 flex justify-between items-center z-10">
+        <div class="flex flex-col">
+            <h1 class="text-xl font-bold neon-text tracking-widest">SYS_OP: YT_EXTRACTOR_v7.0_UNLIMITED</h1>
+            <span class="text-xs text-green-700">ENCRYPTION: BYPASSED | STATUS: <span id="sys-status" class="neon-red">OFFLINE</span></span>
+        </div>
+        <div class="text-right text-sm">
+            <div>TARGET_NODES (VIEWERS): <span id="stats-live" class="neon-blue">0</span></div>
+            <div>RAW_IDENTITIES (POOL): <span id="stats-pool" class="neon-yellow font-bold">0</span></div>
+        </div>
+    </header>
+
+    <main class="flex-1 grid grid-cols-1 lg:grid-cols-4 gap-2 overflow-hidden z-10">
+        
+        <div class="panel-border flex flex-col col-span-1 overflow-hidden">
+            <div class="border-b border-green-500 p-2 bg-green-900/30 text-xs font-bold tracking-widest flex justify-between">
+                <span>[>] GLOBAL_CHAT_STREAM</span>
+                <span class="animate-pulse text-green-400">REC 🔴</span>
+            </div>
+            <div id="live-chat-list" class="flex-1 overflow-y-auto p-2 text-xs space-y-1">
+                <div class="text-green-800 text-center mt-4">AWAITING CONNECTION...</div>
+            </div>
+        </div>
+
+        <div class="panel-border flex flex-col col-span-1 lg:col-span-2 overflow-hidden relative">
+            <div class="border-b border-green-500 p-2 bg-green-900/30 text-xs font-bold flex justify-between">
+                <span>[>] MAIN_CONSOLE</span>
+                <span id="clock" class="text-green-400">00:00:00</span>
+            </div>
+            
+            <div id="term-output" class="flex-1 overflow-y-auto p-3 text-sm font-mono whitespace-pre-wrap flex flex-col gap-1">
+                <div class="text-green-500">INITIATING YT_EXTRACTOR_V7.0 [NO_LIMITS_READY]...</div>
+                <div class="text-green-500">TYPE <span class="text-white">/help</span> FOR COMMAND LIST.</div>
+            </div>
+
+            <div class="border-t border-green-500 p-2 flex items-center bg-black">
+                <span class="text-green-500 font-bold mr-2 neon-text">root@sys:~#</span>
+                <input type="text" id="cmd-input" autocomplete="off" spellcheck="false" class="flex-1 bg-transparent text-green-400 font-mono text-sm caret-transparent focus:outline-none placeholder-green-900" placeholder="ENTER COMMAND...">
+                <span class="w-2 h-4 bg-green-500 input-blink ml-1"></span>
+            </div>
+        </div>
+
+        <div class="panel-border flex flex-col col-span-1 overflow-hidden bg-black/40">
+            <div class="border-b border-green-500 p-2 bg-green-900/30 text-xs font-bold tracking-widest text-yellow-500 flex justify-between">
+                <span>[!] SURVEILLANCE_NET</span>
+                <i class="fa-solid fa-crosshairs"></i>
+            </div>
+            
+            <div id="target-info" class="hidden p-2 border-b border-green-800 bg-green-900/20 flex flex-col gap-2 relative">
+                <div class="absolute top-2 right-2 text-[10px] text-red-500 animate-pulse font-bold border border-red-500 px-1">LOCKED</div>
+                <div class="flex items-center gap-3">
+                    <img id="target-avatar" src="" class="w-12 h-12 border-2 border-yellow-500 filter grayscale contrast-125 object-cover">
+                    <div class="flex-1 min-w-0">
+                        <div class="text-[10px] text-yellow-500 tracking-widest">TARGET_ID: <span id="target-hash"></span></div>
+                        <div id="target-name" class="text-sm font-bold text-white truncate neon-yellow">N/A</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="border-b border-green-900 bg-green-950/30 text-[10px] text-green-600 px-2 py-1 tracking-widest text-center flex flex-col">
+                <span>DECRYPTED_LOGS</span>
+                <span id="tracker-filter-time" class="text-yellow-600 font-bold"></span>
+            </div>
+            <div id="tracker-list" class="flex-1 overflow-y-auto p-2 text-xs space-y-2 relative">
+                <div id="tracker-empty" class="text-green-800 text-center mt-10">
+                    NO TARGET ACQUIRED.<br>EXECUTE DRAW COMMAND TO INITIATE TRACE.
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const MY_API_KEY = 'AIzaSyAYQnHhRUEewqTVDZmeTxV6hRXZFt_ZWtY';
+        let viewersMap = new Map(); 
+        let currentWinnerId = null;
+        let isConnected = false;
+        let isDrawing = false;
+        let activeTimeFilter = null;
+        let activeKwFilter = null; 
+        
+        let currentVideoId = '';
+        let liveChatId = '';
+        let nextPageToken = '';
+        let pollTimeout = null;
+        let statsTimeout = null;
+
+        const termOutput = document.getElementById('term-output');
+        const cmdInput = document.getElementById('cmd-input');
+        const sysStatus = document.getElementById('sys-status');
+        const statsLive = document.getElementById('stats-live');
+        const statsPool = document.getElementById('stats-pool');
+        const liveChatList = document.getElementById('live-chat-list');
+        
+        const targetInfo = document.getElementById('target-info');
+        const targetAvatar = document.getElementById('target-avatar');
+        const targetName = document.getElementById('target-name');
+        const targetHash = document.getElementById('target-hash');
+        const trackerList = document.getElementById('tracker-list');
+        const trackerEmpty = document.getElementById('tracker-empty');
+        const trackerFilterTime = document.getElementById('tracker-filter-time');
+
+        setInterval(() => {
+            document.getElementById('clock').innerText = new Date().toLocaleTimeString('en-GB');
+        }, 1000);
+
+        function printLog(msg, type = 'info', isHTML = false) {
+            const div = document.createElement('div');
+            const time = new Date().toLocaleTimeString('en-GB');
+            let prefix = `[${time}] `;
+            
+            if (type === 'error') { div.className = 'text-red-500'; prefix += '[ERR] '; }
+            else if (type === 'success') { div.className = 'text-green-300 font-bold'; prefix += '[OK] '; }
+            else if (type === 'warn') { div.className = 'text-yellow-500'; prefix += '[WARN] '; }
+            else { div.className = 'text-green-600'; prefix += '[SYS] '; }
+
+            if (isHTML) {
+                div.innerHTML = `<span class="text-green-800">${prefix}</span>${msg}`;
+            } else {
+                div.innerText = prefix + msg;
+            }
+            
+            termOutput.appendChild(div);
+            termOutput.scrollTop = termOutput.scrollHeight;
+        }
+
+        function printHelp() {
+            const helpText = `
+AVAILABLE COMMANDS:
+-------------------
+<span class="text-white">/connect [URL/ID]</span>               - INJECT INTO YOUTUBE LIVE STREAM
+<span class="text-white">/disconnect</span>                     - TERMINATE CONNECTION
+<span class="text-white">/start -d [MMDD] [-t TIME] [-kw TEXT]</span> - INITIATE DRAW ALGORITHM
+<span class="text-white">/clear</span>                          - CLEAR CONSOLE LOGS
+<span class="text-white">/help</span>                           - DISPLAY THIS MENU
+-------------------`;
+            printLog(helpText, 'info', true);
+        }
+
+        cmdInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                const cmd = cmdInput.value.trim();
+                cmdInput.value = '';
+                if (!cmd) return;
+
+                printLog(`<span class="text-white font-bold">root@sys:~#</span> ${cmd}`, 'info', true);
+                processCommand(cmd);
+            }
+        });
+
+        document.addEventListener('click', () => {
+            if(window.getSelection().toString().length === 0) {
+                cmdInput.focus();
+            }
+        });
+        cmdInput.focus();
+
+        function processCommand(cmd) {
+            let args = cmd.replace(/\s+/g, ' ').split(' ');
+            const mainCmd = args[0].toLowerCase();
+
+            switch (mainCmd) {
+                case '/help':
+                    printHelp();
+                    break;
+                case '/clear':
+                    termOutput.innerHTML = '';
+                    break;
+                case '/connect':
+                    if (args.length < 2) return printLog("MISSING PARAMETER: [URL/ID]", "error");
+                    startConnection(args[1]);
+                    break;
+                case '/disconnect':
+                    stopConnection();
+                    break;
+                case '/start':
+                    let dateArg = null;
+                    let timeArg = null;
+                    let kwArg = null;
+
+                    for (let i = 1; i < args.length; i++) {
+                        if (args[i] === '-d') {
+                            dateArg = args[i+1];
+                            i++;
+                        } else if (args[i] === '-t') {
+                            timeArg = args[i+1];
+                            i++;
+                        } else if (args[i] === '-kw') {
+                            let kwParts = [];
+                            let j = i + 1;
+                            while (j < args.length && !['-d', '-t', '-kw'].includes(args[j])) {
+                                kwParts.push(args[j]);
+                                j++;
+                            }
+                            kwArg = kwParts.join(' ');
+                            i = j - 1; 
+                        }
+                    }
+
+                    if (dateArg) {
+                        verifyAndStartDraw(dateArg, timeArg, kwArg);
+                    } else {
+                        printLog("SYNTAX ERROR: DATE FLAG (-d) IS MANDATORY.", "error");
+                    }
+                    break;
+                default:
+                    printLog(`COMMAND NOT FOUND: ${mainCmd}`, 'error');
+            }
+        }
+
+        function extractVideoId(url) {
+            const regExp = /^.*(youtu\.be\/|v\/|u\/\w\/|embed\/|live\/|watch\?v=|\&v=)([^#\&\?]*).*/;
+            const match = url.match(regExp);
+            if (match && match[2].length === 11) return match[2];
+            else if (url.length === 11) return url; 
+            return null;
+        }
+
+        async function startConnection(url) {
+            if (isConnected) return printLog("ALREADY CONNECTED. DISCONNECT FIRST.", "warn");
+            
+            const videoId = extractVideoId(url);
+            if (!videoId) return printLog("INVALID TARGET ID/URL.", "error");
+
+            currentVideoId = videoId;
+            printLog("BYPASSING FIREWALL...", "warn");
+
+            try {
+                const videoRes = await fetch(`https://www.googleapis.com/youtube/v3/videos?part=liveStreamingDetails&id=${videoId}&key=${MY_API_KEY}`);
+                const videoData = await videoRes.json();
+
+                if (videoData.error) throw new Error(videoData.error.message);
+                if (!videoData.items?.length) throw new Error("TARGET STREAM NOT FOUND OR OFFLINE.");
+                
+                const details = videoData.items[0].liveStreamingDetails;
+                if (!details?.activeLiveChatId) throw new Error("NO ACTIVE CHAT DETECTED.");
+
+                liveChatId = details.activeLiveChatId;
+                nextPageToken = '';
+                
+                if(details.concurrentViewers) {
+                    statsLive.innerText = parseInt(details.concurrentViewers).toLocaleString();
+                }
+                
+                isConnected = true;
+                sysStatus.innerText = "ONLINE";
+                sysStatus.className = "neon-text";
+                
+                printLog(`CONNECTION ESTABLISHED. CHAT_ID: ${liveChatId.substring(0,10)}...`, "success");
+                printLog("MAXIMIZING PACKET CAPTURE RATE. LISTENING...", "info");
+                
+                viewersMap.clear();
+                statsPool.innerText = "0";
+                liveChatList.innerHTML = ''; 
+                
+                pollChat();
+                pollStats();
+
+            } catch (err) {
+                printLog(`CONNECTION FAILED: ${err.message}`, "error");
+            }
+        }
+
+        function stopConnection() {
+            if (!isConnected) return printLog("SYSTEM ALREADY OFFLINE.", "warn");
+            if (pollTimeout) clearTimeout(pollTimeout);
+            if (statsTimeout) clearTimeout(statsTimeout);
+            
+            isConnected = false;
+            sysStatus.innerText = "OFFLINE";
+            sysStatus.className = "neon-red";
+            statsLive.innerText = "0";
+            
+            printLog("CONNECTION TERMINATED BY USER.", "warn");
+        }
+
+        async function pollStats() {
+            if (!isConnected) return;
+            try {
+                const res = await fetch(`https://www.googleapis.com/youtube/v3/videos?part=liveStreamingDetails&id=${currentVideoId}&key=${MY_API_KEY}`);
+                const data = await res.json();
+                if (data.items && data.items.length > 0) {
+                    const viewers = data.items[0].liveStreamingDetails.concurrentViewers;
+                    if (viewers) statsLive.innerText = parseInt(viewers).toLocaleString();
+                }
+            } catch (err) {}
+            statsTimeout = setTimeout(pollStats, 30000);
+        }
+
+        async function pollChat() {
+            if (!isConnected) return;
+            try {
+                let url = `https://www.googleapis.com/youtube/v3/liveChat/messages?liveChatId=${liveChatId}&part=snippet,authorDetails&maxResults=2000&key=${MY_API_KEY}`;
+                if (nextPageToken) url += `&pageToken=${nextPageToken}`;
+
+                const res = await fetch(url);
+                const data = await res.json();
+                if (data.error) throw new Error(data.error.message);
+
+                nextPageToken = data.nextPageToken;
+                processMessages(data.items || []);
+
+                pollTimeout = setTimeout(pollChat, data.pollingIntervalMillis || 3000);
+            } catch (err) {
+                printLog("CHAT CONNECTION LOST. RETRYING...", "error");
+                pollTimeout = setTimeout(pollChat, 10000); 
+            }
+        }
+
+        function processMessages(messages) {
+            messages.forEach(msg => {
+                const authorId = msg.authorDetails.channelId;
+                const authorName = msg.authorDetails.displayName;
+                const authorAvatar = msg.authorDetails.profileImageUrl;
+                const text = msg.snippet.displayMessage;
+                const d = msg.snippet.publishedAt ? new Date(msg.snippet.publishedAt) : new Date();
+                const timeStr = d.toLocaleTimeString('en-GB');
+
+                let viewer = viewersMap.get(authorId);
+                if (!viewer) {
+                    viewer = { id: authorId, name: authorName, avatar: authorAvatar, messages: [] };
+                    viewersMap.set(authorId, viewer);
+                    statsPool.innerText = viewersMap.size;
+                }
+                
+                viewer.messages.push({ text: text, time: timeStr });
+                appendLiveGlobalChat(authorName, text, timeStr);
+
+                if (currentWinnerId === authorId) {
+                    if (!activeTimeFilter || timeStr >= activeTimeFilter) {
+                        appendTrackerMessage(text, timeStr, true);
+                    }
+                }
+            });
+        }
+
+        function appendLiveGlobalChat(authorName, text, timeStr) {
+            const isScrollAtBottom = liveChatList.scrollHeight - liveChatList.scrollTop <= liveChatList.clientHeight + 20;
+
+            const div = document.createElement('div');
+            div.className = 'msg-pop mb-1 leading-tight';
+            div.innerHTML = `
+                <span class="text-green-700">[${timeStr}]</span> 
+                <span class="text-white font-bold">${escapeHTML(authorName)}:</span> 
+                <span class="text-green-500">${escapeHTML(text)}</span>
+            `;
+            
+            liveChatList.appendChild(div);
+
+            if (liveChatList.children.length > 2000) {
+                liveChatList.removeChild(liveChatList.firstChild);
+            }
+
+            if (isScrollAtBottom) {
+                liveChatList.scrollTop = liveChatList.scrollHeight;
+            }
+        }
+
+        function getTodayFormats() {
+            const today = new Date();
+            const m = String(today.getMonth() + 1).padStart(2, '0');
+            const d = String(today.getDate()).padStart(2, '0');
+            return [`${m}${d}`];
+        }
+
+        function verifyAndStartDraw(inputDate, inputTime, keyword) {
+            if (viewersMap.size === 0) return printLog("ABORT: EXTRACTION POOL IS EMPTY.", "error");
+            if (isDrawing) return printLog("ALGORITHM ALREADY RUNNING.", "warn");
+
+            const validDates = getTodayFormats();
+            if (!validDates.includes(inputDate)) {
+                return printLog(`AUTHORIZATION DENIED. REQUIRED DATE: ${validDates[0]}`, "error");
+            }
+
+            let cutoffTime = null;
+            if (inputTime) {
+                cutoffTime = inputTime;
+                if (/^\d{2}:\d{2}$/.test(cutoffTime)) {
+                    cutoffTime += ":00";
+                }
+            }
+            activeTimeFilter = cutoffTime; 
+            activeKwFilter = keyword || null; 
+
+            printLog("AUTHORIZATION ACCEPTED.", "success");
+            
+            let filterMsg = `APPLYING FILTERS...`;
+            if (cutoffTime || keyword) {
+                filterMsg = `APPLYING`;
+                if (cutoffTime) filterMsg += ` [TIME >= ${cutoffTime}]`;
+                if (keyword) filterMsg += ` [KW: "${keyword}"]`;
+                filterMsg += `...`;
+            } else {
+                filterMsg = `NO FILTERS DETECTED. ALL IDENTITIES ELIGIBLE...`;
+            }
+            printLog(filterMsg, "warn");
+
+            let eligibleViewers = [];
+            viewersMap.forEach(viewer => {
+                let validMessages = viewer.messages;
+                
+                if (cutoffTime) {
+                    validMessages = validMessages.filter(m => m.time >= cutoffTime);
+                }
+                
+                if (validMessages.length > 0) {
+                    if (keyword) {
+                        const hasKeyword = validMessages.some(m => m.text.includes(keyword));
+                        if (hasKeyword) {
+                            eligibleViewers.push({ ...viewer, messages: validMessages });
+                        }
+                    } else {
+                        eligibleViewers.push({ ...viewer, messages: validMessages });
+                    }
+                }
+            });
+
+            if (eligibleViewers.length === 0) {
+                return printLog(`ABORT: NO VALID IDENTITIES FOUND MATCHING CRITERIA.`, "error");
+            }
+
+            printLog(`FILTER COMPLETE. ${eligibleViewers.length} ELIGIBLE TARGETS EXTRACTED.`, "success");
+            printLog("EXECUTING RANDOMIZATION ALGORITHM...", "warn");
+            
+            isDrawing = true;
+            currentWinnerId = null;
+            
+            targetInfo.classList.add('hidden');
+            trackerEmpty.classList.remove('hidden');
+            trackerList.innerHTML = '';
+            trackerList.appendChild(trackerEmpty);
+            
+            let displayLabel = `FILTER: `;
+            if (!cutoffTime && !keyword) displayLabel += `ALL_MESSAGES`;
+            if (cutoffTime) displayLabel += `>${cutoffTime} `;
+            if (keyword) displayLabel += `| KW:"${keyword}"`;
+            trackerFilterTime.innerText = displayLabel;
+
+            let ticks = 0;
+            const maxTicks = 35; 
+            
+            const animLine = document.createElement('div');
+            animLine.className = 'text-yellow-400 font-mono decrypt-anim mt-2 mb-2 text-center text-lg bg-green-900/30 py-1';
+            termOutput.appendChild(animLine);
+
+            const roll = setInterval(() => {
+                const random = eligibleViewers[Math.floor(Math.random() * eligibleViewers.length)];
+                animLine.innerText = `DECRYPTING... [ ${random.id.substring(0,12)} :: ${random.name.toUpperCase()} ]`;
+                termOutput.scrollTop = termOutput.scrollHeight;
+
+                if (++ticks >= maxTicks) {
+                    clearInterval(roll);
+                    animLine.remove();
+                    finishDraw(eligibleViewers); 
+                }
+            }, 60);
+        }
+
+        function finishDraw(eligibleArr) {
+            const winner = eligibleArr[Math.floor(Math.random() * eligibleArr.length)];
+            currentWinnerId = winner.id;
+            isDrawing = false;
+
+            const winBanner = `
+<span class="text-yellow-400 font-bold">========================================</span>
+<span class="neon-yellow font-bold text-xl"> TARGET ACQUIRED: ${winner.name.toUpperCase()} </span>
+<span class="text-yellow-400 font-bold">========================================</span>`;
+            printLog(winBanner, 'success', true);
+
+            trackerEmpty.classList.add('hidden');
+            targetInfo.classList.remove('hidden');
+            targetInfo.classList.add('flex');
+            
+            targetAvatar.src = winner.avatar;
+            targetName.innerText = winner.name;
+            targetHash.innerText = "0x" + winner.id.substring(0, 8);
+            
+            trackerList.innerHTML = '';
+            
+            if (winner.messages.length > 0) {
+                winner.messages.forEach(m => {
+                    appendTrackerMessage(m.text, m.time, false);
+                });
+            } else {
+                trackerList.innerHTML = '<div class="text-green-800 text-center mt-2">NO VALID LOGS FOUND.</div>';
+            }
+        }
+
+        function escapeHTML(str) {
+            return str.replace(/[&<>'"]/g, t => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[t] || t));
+        }
+
+        function highlightKeyword(text, kw) {
+            let escapedText = escapeHTML(text);
+            if (!kw) return escapedText;
+            
+            const escapedKw = escapeHTML(kw);
+            const regex = new RegExp(`(${escapedKw})`, 'gi');
+            return escapedText.replace(regex, `<span class="bg-yellow-500 text-black font-bold px-1 rounded shadow-[0_0_5px_#ff0]">$1</span>`);
+        }
+
+        function appendTrackerMessage(text, timeStr, isNew = false) {
+            if (trackerList.innerHTML.includes('NO VALID LOGS')) trackerList.innerHTML = '';
+
+            const div = document.createElement('div');
+            const bg = isNew ? 'bg-green-900/60 border border-yellow-500 shadow-[0_0_8px_rgba(255,255,0,0.5)] msg-pop' : 'bg-black/50 border border-green-800/50';
+            const textColor = isNew ? 'text-yellow-300' : 'text-green-500';
+            
+            const processedText = highlightKeyword(text, activeKwFilter);
+
+            div.className = `p-2 rounded ${bg}`;
+            div.innerHTML = `
+                <div class="text-[9px] text-green-700 mb-1 flex justify-between border-b border-green-900/50 pb-1">
+                    <span>> LOG_${timeStr}</span>
+                    ${isNew ? '<span class="text-yellow-500 font-bold bg-black px-1 border border-yellow-500/50">[LIVE_INTERCEPT]</span>' : '<span class="text-green-800">[DECRYPTED_PAST]</span>'}
+                </div>
+                <div class="text-xs break-words pt-1 ${textColor}">${processedText}</div>
+            `;
+            
+            trackerList.prepend(div); 
+        }
+        
+        setTimeout(() => printLog("SYSTEM BOOT COMPLETED.", "success"), 500);
+        setTimeout(() => printHelp(), 1000);
+    </script>
+</body>
+</html>
+
+
